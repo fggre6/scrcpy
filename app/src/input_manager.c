@@ -455,12 +455,6 @@ motion_feed(struct sc_input_manager *im, float xrel, float yrel) {
         im->motion.discard_next = false;
         im->motion.pend_nx = 0.0;
         im->motion.pend_ny = 0.0;
-        // #region debug-point D:capture-delta-discarded
-        LOGW("[DEBUG] sessionId=mapping-input-stalls runId=post-fix "
-             "hypothesisId=D location=input_manager.c:motion_feed "
-             "msg=capture-delta-discarded now=%" PRItick " xrel=%f yrel=%f",
-             sc_tick_now(), (double) xrel, (double) yrel);
-        // #endregion
         return true;
     }
 
@@ -483,17 +477,6 @@ motion_flush(struct sc_input_manager *im) {
     double dny = im->motion.pend_ny;
     im->motion.pend_nx = 0.0;
     im->motion.pend_ny = 0.0;
-    // #region debug-point B:motion-injection-attempt
-    static unsigned debug_injection_seq;
-    if ((++debug_injection_seq & 15) == 0) {
-        LOGW("[DEBUG] sessionId=mapping-input-stalls runId=post-fix "
-             "hypothesisId=B location=input_manager.c:motion_flush "
-             "msg=motion-injection-sample now=%" PRItick
-             " interval_us=%" PRItick " dnx=%f dny=%f",
-             sc_tick_now(),
-             SC_TICK_TO_US(sc_tick_now() - im->motion.last_inject), dnx, dny);
-    }
-    // #endregion
     im->motion.last_inject = sc_tick_now();
 
     double tx = im->motion.cur_nx + dnx;
@@ -510,12 +493,6 @@ motion_flush(struct sc_input_manager *im) {
         // either direction afterwards.
         double ex = clamp01(tx);
         double ey = clamp01(ty);
-        // #region debug-point D:motion-wrap
-        LOGW("[DEBUG] sessionId=mapping-input-stalls runId=post-fix "
-             "hypothesisId=D location=input_manager.c:motion_flush "
-             "msg=motion-wrap now=%" PRItick " ex=%f ey=%f dnx=%f dny=%f",
-             sc_tick_now(), ex, ey, dnx, dny);
-        // #endregion
         inject_touch_norm(im, AMOTION_EVENT_ACTION_MOVE, ex, ey,
                           im->motion.pointer_id);
         inject_touch_norm(im, AMOTION_EVENT_ACTION_UP, ex, ey,
